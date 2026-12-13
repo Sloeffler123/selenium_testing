@@ -3,7 +3,10 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
 
+# options = Options()
+# options.add_experimental_option("detach", True)
 driver = webdriver.Chrome()
 driver.maximize_window()
 
@@ -53,7 +56,9 @@ class LoginPage(BasePage):
 
 class InventoryPage(BasePage):
     URL = "https://www.saucedemo.com/inventory.html"
-    CART_BTN_LOCATOR = (By.CLASS_NAME, "btn")
+    ADD_CART_BTN_LOCATOR = (By.CLASS_NAME, "btn")
+    CART_LOCATOR = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
+    NUMBER_ITEMS_IN_CART = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -66,14 +71,23 @@ class InventoryPage(BasePage):
 
     def get_items_add_cart_btn(self):
         try:
-            elems = self.wait.until(EC.visibility_of_all_elements_located(self.CART_BTN_LOCATOR))
-            print(len(elems))
-            
+            elems = self.wait.until(EC.visibility_of_all_elements_located(self.ADD_CART_BTN_LOCATOR))
+            return elems
         except TimeoutException:
             print("element not found")
-    
-    
+
+    def traverse_carts(self):
+        elems = self.get_items_add_cart_btn()
+        
+        for index, element in enumerate(elems):
+            self.click(element)
+            if index+1 == int(self.find(self.NUMBER_ITEMS_IN_CART).text):
+                print(index)
+                continue
+            else:
+                raise ValueError("num doesnt match cart")
+        return True
 login = LoginPage(driver)
 login.login("standard_user", "secret_sauce")
 inventory = InventoryPage(driver)
-inventory.get_items_add_cart_btn()
+print(inventory.traverse_carts())
