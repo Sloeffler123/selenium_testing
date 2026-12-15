@@ -22,6 +22,9 @@ class BasePage:
     def find(self, locator):
         return self.wait.until(EC.visibility_of_element_located(locator))
 
+    def find_all_elems(self, locator):
+        return self.wait.until(EC.visibility_of_all_elements_located(locator))
+
     def click(self, locator):
         elem = self.wait.until(EC.element_to_be_clickable(locator))
         elem.click()
@@ -59,6 +62,7 @@ class InventoryPage(BasePage):
     ADD_CART_BTN_LOCATOR = (By.CLASS_NAME, "btn")
     CART_LOCATOR = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
     NUMBER_ITEMS_IN_CART = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
+    PRODUCTS_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item']")
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -71,23 +75,25 @@ class InventoryPage(BasePage):
 
     def get_items_add_cart_btn(self):
         try:
-            elems = self.wait.until(EC.visibility_of_all_elements_located(self.ADD_CART_BTN_LOCATOR))
-            return elems
+            return self.find_all_elems(self.ADD_CART_BTN_LOCATOR)
         except TimeoutException:
-            print("element not found")
+            print("elements not found")
 
     def traverse_carts(self):
         elems = self.get_items_add_cart_btn()
-        
         for index, element in enumerate(elems):
             self.click(element)
             if index+1 == int(self.find(self.NUMBER_ITEMS_IN_CART).text):
-                print(index)
                 continue
             else:
-                raise ValueError("num doesnt match cart")
+                return False
         return True
-login = LoginPage(driver)
-login.login("standard_user", "secret_sauce")
-inventory = InventoryPage(driver)
-print(inventory.traverse_carts())
+
+    def traverse_products(self):
+        return self.find_all_elems(self.PRODUCTS_LOCATOR)
+        
+        
+# login = LoginPage(driver)
+# login.login("standard_user", "secret_sauce")
+# inventory = InventoryPage(driver)
+# print(inventory.traverse_carts())
