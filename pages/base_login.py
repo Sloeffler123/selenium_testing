@@ -61,8 +61,12 @@ class InventoryPage(BasePage):
     URL = "https://www.saucedemo.com/inventory.html"
     ADD_CART_BTN_LOCATOR = (By.CLASS_NAME, "btn")
     CART_LOCATOR = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
-    NUMBER_ITEMS_IN_CART = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
+    NUMBER_ITEMS_IN_CART_LOCATOR = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
     PRODUCTS_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item']")
+    PRODUCT_NAME_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
+    PRODUCT_DESCRIPTION_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item-desc']")
+    PRODUCT_IMAGE_LOCATOR = (By.CSS_SELECTOR, "img.inventory_item_img")
+    PRODUCT_PRICE_LOCATOR = (By.CLASS_NAME, "inventory_item_price")
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -83,7 +87,7 @@ class InventoryPage(BasePage):
         elems = self.get_items_add_cart_btn()
         for index, element in enumerate(elems):
             self.click(element)
-            if index+1 == int(self.find(self.NUMBER_ITEMS_IN_CART).text):
+            if index+1 == int(self.find(self.NUMBER_ITEMS_IN_CART_LOCATOR).text):
                 continue
             else:
                 return False
@@ -91,9 +95,26 @@ class InventoryPage(BasePage):
 
     def traverse_products(self):
         return self.find_all_elems(self.PRODUCTS_LOCATOR)
+
+    def check_text_in_products(self):
+        elems = self.traverse_products()
+        result = []
+        for elem in elems:
+            img = elem.find_element(*self.PRODUCT_IMAGE_LOCATOR)
+            result.append(
+                {
+                    "product_name": elem.find_element(*self.PRODUCT_NAME_LOCATOR).text,
+                    "product_descr": elem.find_element(*self.PRODUCT_DESCRIPTION_LOCATOR).text,
+                    "product_img": self.driver.execute_script("return arguments[0].complete && arguments[0].naturalWidth > 0;", img),
+                    "product_price": elem.find_element(*self.PRODUCT_PRICE_LOCATOR).text
+                 }
+            )
+        return result
         
-        
-# login = LoginPage(driver)
-# login.login("standard_user", "secret_sauce")
-# inventory = InventoryPage(driver)
-# print(inventory.traverse_carts())
+login = LoginPage(driver)
+login.login("standard_user", "secret_sauce")
+inventory = InventoryPage(driver)
+elems = inventory.check_text_in_products()
+
+for elem in elems:
+    print(elem)
