@@ -111,10 +111,10 @@ class InventoryPage(BasePage):
             )
         return result
         
-login = LoginPage(driver)
-login.login("standard_user", "secret_sauce")
-inventory = InventoryPage(driver)
-elems = inventory.check_text_in_products()
+# login = LoginPage(driver)
+# login.login("standard_user", "secret_sauce")
+# inventory = InventoryPage(driver)
+# elems = inventory.check_text_in_products()
 
-for elem in elems:
-    print(elem)
+# for elem in elems:
+#     print(elem)
