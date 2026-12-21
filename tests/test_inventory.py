@@ -1,4 +1,3 @@
-import pytest
 import json
 from pathlib import Path
 
@@ -24,3 +23,9 @@ def test_inventory_product_info(login_page, inventory_page):
     login_page.login("standard_user", "secret_sauce")
 
     assert inventory_page.check_text_in_products() == expected
+
+def test_sorted_alphabetically(login_page, inventory_page):
+    login_page.login("standard_user", "secret_sauce")
+    product_names = inventory_page.check_alphabetic()
+    sorted_product_names = sorted(product_names)
+    assert product_names == sorted_product_names

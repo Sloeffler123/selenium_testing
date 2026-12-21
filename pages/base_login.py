@@ -110,11 +110,10 @@ class InventoryPage(BasePage):
                  }
             )
         return result
-        
-# login = LoginPage(driver)
-# login.login("standard_user", "secret_sauce")
-# inventory = InventoryPage(driver)
-# elems = inventory.check_text_in_products()
 
-# for elem in elems:
-#     print(elem)
+    def check_alphabetic(self):
+        elems = self.traverse_products()
+        result = []
+        for elem in elems:
+            result.append(elem.find_element(*self.PRODUCT_NAME_LOCATOR).text)
+        return result
