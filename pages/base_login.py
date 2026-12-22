@@ -4,6 +4,8 @@ from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.support.ui import Select
+
 
 # options = Options()
 # options.add_experimental_option("detach", True)
@@ -67,6 +69,8 @@ class InventoryPage(BasePage):
     PRODUCT_DESCRIPTION_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item-desc']")
     PRODUCT_IMAGE_LOCATOR = (By.CSS_SELECTOR, "img.inventory_item_img")
     PRODUCT_PRICE_LOCATOR = (By.CLASS_NAME, "inventory_item_price")
+    PRODUCT_SORT_CONTAINER = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
+
 
     def __init__(self, driver):
         super().__init__(driver)
@@ -111,9 +115,26 @@ class InventoryPage(BasePage):
             )
         return result
 
-    def check_alphabetic(self):
-        elems = self.traverse_products()
+    def loop_through_products(self, elems, locator):
         result = []
         for elem in elems:
-            result.append(elem.find_element(*self.PRODUCT_NAME_LOCATOR).text)
+            result.append(elem.find_element(*locator).text)
         return result
+
+    def check_alphabetic(self):
+        elems = self.traverse_products()
+        return self.loop_through_products(elems, self.PRODUCT_NAME_LOCATOR)
+        
+    def check_reverse_alphabetic(self):
+        self.get_dropdown("za")
+        result = self.check_alphabetic()
+        return result
+
+    def get_dropdown(self, drop_down_value):
+        try:
+            drop_down_elems = self.find(self.PRODUCT_SORT_CONTAINER)
+            dropdown = Select(drop_down_elems)
+            dropdown.select_by_value(drop_down_value)
+            print(dropdown.first_selected_option.text) 
+        except Exception as e:
+            print(f"Error - {e}")

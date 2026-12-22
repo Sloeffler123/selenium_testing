@@ -29,3 +29,11 @@ def test_sorted_alphabetically(login_page, inventory_page):
     product_names = inventory_page.check_alphabetic()
     sorted_product_names = sorted(product_names)
     assert product_names == sorted_product_names
+
+def test_reverse_sorted_products(login_page, inventory_page):
+    login_page.login("standard_user", "secret_sauce")
+    lst = inventory_page.check_alphabetic()
+    reverse_list = lst[::-1]
+    product_names = inventory_page.check_reverse_alphabetic()
+    
+    assert product_names == reverse_list
