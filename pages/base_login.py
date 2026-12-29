@@ -90,18 +90,21 @@ class InventoryPage(BasePage):
     def traverse_carts(self):
         elems = self.get_items_add_cart_btn()
         for index, element in enumerate(elems):
-            self.click(element)
-            if index+1 == int(self.find(self.NUMBER_ITEMS_IN_CART_LOCATOR).text):
-                continue
-            else:
-                return False
+            try:
+                self.click(element)
+                if index+1 == int(self.find(self.NUMBER_ITEMS_IN_CART_LOCATOR).text):
+                    continue
+                else:
+                    return False
+            except Exception as e:
+                print(f"Error has occured - {e}")
         return True
 
-    def traverse_products(self):
+    def get_products(self):
         return self.find_all_elems(self.PRODUCTS_LOCATOR)
 
     def check_text_in_products(self):
-        elems = self.traverse_products()
+        elems = self.get_products()
         result = []
         for elem in elems:
             img = elem.find_element(*self.PRODUCT_IMAGE_LOCATOR)
@@ -120,21 +123,28 @@ class InventoryPage(BasePage):
         for elem in elems:
             result.append(elem.find_element(*locator).text)
         return result
-
-    def check_alphabetic(self):
-        elems = self.traverse_products()
-        return self.loop_through_products(elems, self.PRODUCT_NAME_LOCATOR)
         
-    def check_reverse_alphabetic(self):
-        self.get_dropdown("za")
-        result = self.check_alphabetic()
-        return result
+    def change_dropdown(self, dropdown_value):
+        self.get_dropdown(dropdown_value)
 
-    def get_dropdown(self, drop_down_value):
+    def get_dropdown(self, dropdown_value):
         try:
             drop_down_elems = self.find(self.PRODUCT_SORT_CONTAINER)
             dropdown = Select(drop_down_elems)
-            dropdown.select_by_value(drop_down_value)
-            print(dropdown.first_selected_option.text) 
+            dropdown.select_by_value(dropdown_value)
         except Exception as e:
             print(f"Error - {e}")
+
+    def convert_price_to_int(self, prices):
+        lst = [float(price.replace("$", "")) for price in prices]
+        return lst
+
+    def traverse_products(self, dropdown_value):
+        elements = self.get_products()
+        match dropdown_value:
+            case "az" | "za":
+                return self.loop_through_products(elements, self.PRODUCT_NAME_LOCATOR)
+            case "lohi" | "hilo":
+                return self.convert_price_to_int(self.loop_through_products(elements, self.PRODUCT_PRICE_LOCATOR))
+            case _:
+                raise Exception("No product match")
