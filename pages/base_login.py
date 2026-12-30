@@ -7,10 +7,7 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import Select
 
 
-# options = Options()
-# options.add_experimental_option("detach", True)
-driver = webdriver.Chrome()
-driver.maximize_window()
+
 
 class BasePage:
     
@@ -43,10 +40,6 @@ class LoginPage(BasePage):
     LOGIN_BUTTON_LOCATOR = (By.CSS_SELECTOR, "[data-test='login-button']")
     ERROR_LOCATOR = (By.CSS_SELECTOR, "[data-test='error']")
 
-    
-    def __init__(self, driver):
-        super().__init__(driver)
-
     def login(self, username, password):
         self.go_to_url(self.URL)
         self.type_text(self.USERNAME_LOCATOR, username)
@@ -61,19 +54,15 @@ class LoginPage(BasePage):
 
 class InventoryPage(BasePage):
     URL = "https://www.saucedemo.com/inventory.html"
-    ADD_CART_BTN_LOCATOR = (By.CLASS_NAME, "btn")
+    ADD_CART_BTN_LOCATOR = (By.CSS_SELECTOR, "button[data-test^='add-to-cart']")
     CART_LOCATOR = (By.CSS_SELECTOR, "[data-test='shopping-cart-link']")
     NUMBER_ITEMS_IN_CART_LOCATOR = (By.CSS_SELECTOR, "[data-test='shopping-cart-badge']")
     PRODUCTS_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item']")
     PRODUCT_NAME_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item-name']")
     PRODUCT_DESCRIPTION_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item-desc']")
     PRODUCT_IMAGE_LOCATOR = (By.CSS_SELECTOR, "img.inventory_item_img")
-    PRODUCT_PRICE_LOCATOR = (By.CLASS_NAME, "inventory_item_price")
+    PRODUCT_PRICE_LOCATOR = (By.CSS_SELECTOR, "[data-test='inventory-item-price']")
     PRODUCT_SORT_CONTAINER = (By.CSS_SELECTOR, "[data-test='product-sort-container']")
-
-
-    def __init__(self, driver):
-        super().__init__(driver)
 
     def url_text(self):
         try:
@@ -97,7 +86,8 @@ class InventoryPage(BasePage):
                 else:
                     return False
             except Exception as e:
-                print(f"Error has occured - {e}")
+                print(f"Element not found - {e}")
+                return False
         return True
 
     def get_products(self):
@@ -133,7 +123,8 @@ class InventoryPage(BasePage):
             dropdown = Select(drop_down_elems)
             dropdown.select_by_value(dropdown_value)
         except Exception as e:
-            print(f"Error - {e}")
+            raise Exception(f"Drop down value not found - {e}")
+
 
     def convert_price_to_int(self, prices):
         lst = [float(price.replace("$", "")) for price in prices]

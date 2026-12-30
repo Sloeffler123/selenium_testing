@@ -15,5 +15,10 @@ def login_page(driver):
     return LoginPage(driver)
 
 @pytest.fixture
+def login_standard_user(login_page, inventory_page):
+    login_page.login("standard_user", "secret_sauce")
+    return inventory_page
+
+@pytest.fixture
 def inventory_page(driver):
     return InventoryPage(driver)
